@@ -1,0 +1,42 @@
+# ============================================================================
+#  M Studio API — Cloudflare Worker configuration
+#  ---------------------------------------------------------------------------
+#  Deploy:  wrangler deploy
+#  Secrets: wrangler secret put SUPABASE_SERVICE_ROLE_KEY   (repeat per secret)
+# ============================================================================
+
+name = "mstudio-api"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+# Public site origin(s). The Worker only returns CORS headers to these.
+APP_URL = "https://mstudio.example"
+ALLOWED_ORIGINS = "http://localhost:8080,https://mstudio.example"
+
+# Supabase project URL. Keys and JWT secret are secrets, never vars.
+SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
+
+# Optional: hosted checkout link for local / regional payment rails.
+# LOCAL_CHECKOUT_URL = "https://pay.example.com/mstudio"
+
+# Optional: fall back to public installer URLs instead of the R2 binding.
+# MAC_DOWNLOAD_URL = "https://downloads.mstudio.app/MStudio-1.8.0-macOS-universal.pkg"
+# WIN_DOWNLOAD_URL = "https://downloads.mstudio.app/MStudio-1.8.0-Windows-x64.exe"
+
+# Release installers live in R2. `wrangler r2 bucket create mstudio-downloads`
+# then upload MStudio-1.8.0-macOS-universal.pkg and MStudio-1.8.0-Windows-x64.exe.
+[[r2_buckets]]
+binding = "DOWNLOADS"
+bucket_name = "mstudio-downloads"
+
+[observability]
+enabled = true
+
+# Secrets to set once (never commit them):
+#   SUPABASE_SERVICE_ROLE_KEY
+#   SUPABASE_ANON_KEY
+#   SUPABASE_JWT_SECRET      (only needed for legacy HS256 projects)
+#   STRIPE_SECRET_KEY        (sk_live_… / sk_test_…)
+#   STRIPE_WEBHOOK_SECRET    (whsec_… from the Stripe webhook endpoint)
